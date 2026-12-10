@@ -520,6 +520,79 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 261528239}
   m_CullTransparentMesh: 1
+--- !u!1 &287547256
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 287547260}
+  - component: {fileID: 287547258}
+  - component: {fileID: 287547257}
+  m_Layer: 0
+  m_Name: GameSystems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &287547257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 287547256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57069638a94d0284f80382e63134773b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style:
+    wallColor: {r: 0.16, g: 0.17, b: 0.21, a: 1}
+    battlementColor: {r: 0.22, g: 0.23, b: 0.28, a: 1}
+    frameColor: {r: 0.62, g: 0.5, b: 0.28, a: 1}
+    torchColor: {r: 1, g: 0.62, b: 0.18, a: 1}
+    wallInset: 1.1
+    wallThickness: 0.9
+    battlements: 9
+    torches: 1
+    torchGlow: 1
+--- !u!114 &287547258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 287547256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6ae0bf68b2c90b489fa5bf73efe25e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  levels:
+  - {fileID: 11400000, guid: aaaaaaaa111122223333444455556666, type: 2}
+  - {fileID: 11400000, guid: bbbbbbbb111122223333444455556666, type: 2}
+  - {fileID: 11400000, guid: cccccccc111122223333444455556666, type: 2}
+  initialLevelIndex: 0
+  enableDebugHotkeys: 1
+--- !u!4 &287547260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 287547256}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &430553506
 GameObject:
   m_ObjectHideFlags: 0
@@ -578,6 +651,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420033}
+  - component: {fileID: 519420034}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -755,6 +829,18 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &519420034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5dd7cd37a695b4d4e9700dce2adb9229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &623947966
 GameObject:
   m_ObjectHideFlags: 0
@@ -1150,6 +1236,74 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &920221671
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 920221673}
+  - component: {fileID: 920221672}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &920221672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920221671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 876a39382e3b7e24fb5d48a8ab8f776f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  backgroundMusic: {fileID: 0}
+  medievalBattleClip: {fileID: 0}
+  adoptSceneMusic: 0
+  useProceduralMusicFallback: 1
+  musicLowPassCutoff: 3400
+  musicFadeInTime: 1.4
+  musicFadeOutTime: 0.9
+  clangClip: {fileID: 0}
+  heavyClangClip: {fileID: 0}
+  mixer: {fileID: 0}
+  musicVolumeParameter: MusicVolume
+  sfxVolumeParameter: SFXVolume
+  musicVolume: 0.24
+  sfxVolume: 0.85
+  ambientVolume: 0.5
+  duckTowerMove: 0.8
+  duckTowerCapture: 0.5
+  duckImpact: 0.75
+  duckAttack: 0.05
+  duckRelease: 0.45
+  musicaCapaPedal: 1
+  musicaCapaCuernos: 1
+  musicaCapaPercusion: 1
+  reproducirMusicaAlIniciar: 1
+--- !u!4 &920221673
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 920221671}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &977567733
 GameObject:
   m_ObjectHideFlags: 0
@@ -6414,3 +6568,5 @@ SceneRoots:
   - {fileID: 1875352518}
   - {fileID: 1153577584}
   - {fileID: 638670793}
+  - {fileID: 287547260}
+  - {fileID: 920221673}
