@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: f7f122f7d9344214babdf76b7864130e
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - videoIntro: {fileID: 32900000, guid: 5cb444fdd07f909468fcebfd123747fe, type: 3}
+  - musicaDeFondo: {fileID: 8300000, guid: 14f9edb7b3392fb429ccf003792c9592, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
