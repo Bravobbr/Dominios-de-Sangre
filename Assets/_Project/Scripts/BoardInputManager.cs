@@ -63,22 +63,40 @@ public class BoardInputManager : MonoBehaviour
         if (highlighter != null) highlighter.LimpiarMarcadores();
     }
 
-    // --- NUEVO: Animación de movimiento suave ---
+    // --- Animación de movimiento suave + game feel ---
     private IEnumerator MoverPiezaCoroutine(PieceSelector pieza, Vector2Int destino)
     {
         isMoving = true;
         Deseleccionar();
 
+        // ¿La pieza que se mueve es una torre? (para clangs/game feel)
+        bool esTorre = pieza.tipoPieza == PieceSelector.TipoPieza.Torre;
+
         // Lógica de captura
         var piezaEnemiga = BoardHighlighter.ObtenerPiezaEnGrid(destino);
-        if (piezaEnemiga != null && piezaEnemiga.esBlanca != pieza.esBlanca)
+        bool huboCaptura = piezaEnemiga != null && piezaEnemiga.esBlanca != pieza.esBlanca;
+
+        if (huboCaptura)
         {
-            if (piezaEnemiga.tipoPieza == PieceSelector.TipoPieza.Rey)
+            Vector3 posCaptura = piezaEnemiga.transform.position;
+            Vector3 posAtacante = pieza.transform.position;
+            bool esRey = piezaEnemiga.tipoPieza == PieceSelector.TipoPieza.Rey;
+
+            if (esTorre) PlayTowerImpact(posCaptura, posAtacante);
+            else PlayGenericImpact(posCaptura, esRey);
+
+            if (esRey)
             {
                 DestruirYTerminar(pieza, piezaEnemiga);
                 yield break;
             }
+
             Destroy(piezaEnemiga.gameObject);
+        }
+        else if (esTorre)
+        {
+            // Clang ligero al mover una torre sin capturar.
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayTowerMove();
         }
 
         Vector2 posMundo = ChessGridUtility.GridAPosicion(destino.x, destino.y);
@@ -104,6 +122,42 @@ public class BoardInputManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Efectos de impacto cuando una torre captura: clang fuerte con eco,
+    /// screen shake con retroceso direccional, micro-hitstop y chispas.
+    /// </summary>
+    private void PlayTowerImpact(Vector3 posicion, Vector3 desde)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayTowerCapture();
+
+        Vector2 direccion = (Vector2)(posicion - desde);
+        if (direccion.sqrMagnitude < 0.0001f) direccion = Vector2.up;
+        direccion.Normalize();
+
+        var shaker = CameraShaker.EnsureExists();
+        if (shaker != null)
+        {
+            shaker.Shake(0.5f, 0.55f, direccion, 0.22f);
+            shaker.HitStop();
+        }
+
+        SparkBurstVFX.Spawn(posicion, new Color(1f, 0.62f, 0.18f), 28, 8f, 1.2f, true, true, true);
+    }
+
+    /// <summary>Impacto sutil para capturas del resto de piezas.</summary>
+    private void PlayGenericImpact(Vector3 posicion, bool fuerte)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayImpact(fuerte);
+
+        var shaker = CameraShaker.EnsureExists();
+        if (shaker != null)
+            shaker.Shake(fuerte ? 0.3f : 0.18f, fuerte ? 0.30f : 0.14f);
+
+        SparkBurstVFX.Spawn(posicion, new Color(1f, 0.55f, 0.2f),
+            fuerte ? 16 : 9, fuerte ? 5f : 3.6f, fuerte ? 1f : 0.85f,
+            false, fuerte, true);
+    }
+
     private IEnumerator TurnoIA()
     {
         iaPensando = true;
@@ -111,29 +165,18 @@ public class BoardInputManager : MonoBehaviour
 
         if (juegoTerminado) yield break;
 
-        PieceSelector[] todasLasPiezas = Object.FindObjectsOfType<PieceSelector>();
-        
-        List<(PieceSelector pieza, Vector2Int destino)> opcionesNormales = new List<(PieceSelector, Vector2Int)>();
-        List<(PieceSelector pieza, Vector2Int destino)> opcionesDeCaptura = new List<(PieceSelector, Vector2Int)>();
-
-        foreach (var p in todasLasPiezas)
+        // Estrategia según el nivel activo.
+        var estrategia = BlackAIStrategy.RandomCapture;
+        if (LevelManager.Instance != null &&
+            LevelManager.Instance.CurrentLevel != null &&
+            LevelManager.Instance.CurrentLevel.useSiegeAI)
         {
-            if (!p.esBlanca) 
-            {
-                var movs = highlighter.ObtenerListaMovimientos(p);
-                foreach (var mov in movs)
-                {
-                    opcionesNormales.Add((p, mov));
-                    var enemigo = BoardHighlighter.ObtenerPiezaEnGrid(mov);
-                    if (enemigo != null && enemigo.esBlanca)
-                    {
-                        opcionesDeCaptura.Add((p, mov));
-                    }
-                }
-            }
+            estrategia = BlackAIStrategy.Siege;
         }
 
-        if (opcionesNormales.Count == 0)
+        var eleccion = BlackAI.ElegirMovimiento(estrategia, highlighter);
+
+        if (!eleccion.HasValue)
         {
             Debug.Log("La IA no tiene movimientos válidos.");
             juegoTerminado = true;
@@ -141,19 +184,19 @@ public class BoardInputManager : MonoBehaviour
             yield break;
         }
 
-        (PieceSelector pieza, Vector2Int destino) eleccion;
-
-        if (opcionesDeCaptura.Count > 0)
-        {
-            eleccion = opcionesDeCaptura[Random.Range(0, opcionesDeCaptura.Count)];
-        }
-        else
-        {
-            eleccion = opcionesNormales[Random.Range(0, opcionesNormales.Count)];
-        }
-
         iaPensando = false;
-        StartCoroutine(MoverPiezaCoroutine(eleccion.pieza, eleccion.destino));
+        StartCoroutine(MoverPiezaCoroutine(eleccion.Value.pieza, eleccion.Value.destino));
+    }
+
+    /// <summary>Reinicia el estado de turnos/IA (al cambiar de nivel).</summary>
+    public void ResetState()
+    {
+        StopAllCoroutines();
+        juegoTerminado = false;
+        esTurnoBlancas = true;
+        iaPensando = false;
+        isMoving = false;
+        Deseleccionar();
     }
 
     private void DestruirYTerminar(PieceSelector atacante, PieceSelector reyCapturado)

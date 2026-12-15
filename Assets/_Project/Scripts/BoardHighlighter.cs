@@ -62,9 +62,15 @@ public class BoardHighlighter : MonoBehaviour
         }
     }
 
+    /// <summary>Todas las piezas activas del tablero (para snapshot de la IA).</summary>
+    public static PieceSelector[] ObtenerTodasLasPiezas()
+    {
+        return Object.FindObjectsOfType<PieceSelector>();
+    }
+
     public static PieceSelector ObtenerPiezaEnGrid(Vector2Int grid)
     {
-        PieceSelector[] piezas = Object.FindObjectsOfType<PieceSelector>();
+        PieceSelector[] piezas = ObtenerTodasLasPiezas();
         foreach (var p in piezas)
         {
             if (ChessGridUtility.PosicionAGrid(p.transform.position) == grid)
