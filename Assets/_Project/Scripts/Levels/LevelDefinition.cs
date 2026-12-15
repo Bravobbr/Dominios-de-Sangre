@@ -23,6 +23,8 @@ public class LevelDefinition : ScriptableObject
     [Header("Comportamiento")]
     [Tooltip("Activa la heurística de asedio (control de líneas y coordinación de torres).")]
     public bool useSiegeAI = false;
+    [Tooltip("Activa la IA agresiva y de largo alcance para el asalto final.")]
+    public bool useAggressiveAI = false;
     [Tooltip("Activa la ambientación de la Fortaleza de Hierro.")]
     public bool enableFortress = false;
 

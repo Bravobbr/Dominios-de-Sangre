@@ -56,5 +56,5 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "Dominios de Sangre.sln"
+    "dotnet.defaultSolution": "Dominios-de-Sangre.sln"
 }

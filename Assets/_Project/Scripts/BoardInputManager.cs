@@ -7,8 +7,8 @@ public class BoardInputManager : MonoBehaviour
     private PieceSelector piezaSeleccionada;
     private List<Vector2Int> movimientosValidos = new List<Vector2Int>();
     private BoardHighlighter highlighter;
-    
-    private bool esTurnoBlancas = true; 
+
+    private bool esTurnoBlancas = true;
     private bool juegoTerminado = false;
     private bool iaPensando = false;
     private bool isMoving = false; // Evita clics mientras las piezas se mueven
@@ -16,6 +16,15 @@ public class BoardInputManager : MonoBehaviour
     private void Start()
     {
         highlighter = Object.FindObjectOfType<BoardHighlighter>();
+        if (MatchHudUI.Instance == null)
+        {
+            GameObject hudGo = new GameObject("MatchHudUI");
+            hudGo.AddComponent<MatchHudUI>();
+        }
+        if (MatchHudUI.Instance != null)
+        {
+            MatchHudUI.Instance.ReiniciarHud();
+        }
     }
 
     private void Update()
@@ -82,8 +91,18 @@ public class BoardInputManager : MonoBehaviour
             Vector3 posAtacante = pieza.transform.position;
             bool esRey = piezaEnemiga.tipoPieza == PieceSelector.TipoPieza.Rey;
 
+            if (MatchHudUI.Instance != null)
+            {
+                MatchHudUI.Instance.RegistrarCaptura(piezaEnemiga, pieza.esBlanca);
+            }
+
             if (esTorre) PlayTowerImpact(posCaptura, posAtacante);
             else PlayGenericImpact(posCaptura, esRey);
+
+            // Humo oscuro y ceniza al capturar
+            int cantidadHumo = (esTorre || esRey) ? 22 : 13;
+            float escalaHumo = (esTorre || esRey) ? 0.42f : 0.32f;
+            SmokeAshVFX.Spawn(posCaptura, cantidadHumo, 2.5f, 0.7f, escalaHumo);
 
             if (esRey)
             {
@@ -112,6 +131,10 @@ public class BoardInputManager : MonoBehaviour
         pieza.transform.position = posDestino;
 
         esTurnoBlancas = !esTurnoBlancas;
+        if (MatchHudUI.Instance != null)
+        {
+            MatchHudUI.Instance.ActualizarTurno(esTurnoBlancas);
+        }
         Debug.Log($"Turno de las: {(esTurnoBlancas ? "Blancas" : "Negras")}");
         isMoving = false;
 
@@ -167,9 +190,13 @@ public class BoardInputManager : MonoBehaviour
 
         // Estrategia según el nivel activo.
         var estrategia = BlackAIStrategy.RandomCapture;
-        if (LevelManager.Instance != null &&
-            LevelManager.Instance.CurrentLevel != null &&
-            LevelManager.Instance.CurrentLevel.useSiegeAI)
+        var nivelActual = LevelManager.Instance != null ? LevelManager.Instance.CurrentLevel : null;
+
+        if (nivelActual != null && nivelActual.useAggressiveAI)
+        {
+            estrategia = BlackAIStrategy.AggressiveLongRange;
+        }
+        else if (nivelActual != null && nivelActual.useSiegeAI)
         {
             estrategia = BlackAIStrategy.Siege;
         }
@@ -197,6 +224,10 @@ public class BoardInputManager : MonoBehaviour
         iaPensando = false;
         isMoving = false;
         Deseleccionar();
+        if (MatchHudUI.Instance != null)
+        {
+            MatchHudUI.Instance.ReiniciarHud();
+        }
     }
 
     private void DestruirYTerminar(PieceSelector atacante, PieceSelector reyCapturado)
@@ -209,7 +240,7 @@ public class BoardInputManager : MonoBehaviour
         Deseleccionar();
 
         string ganador = atacante.esBlanca ? "BLANCAS" : "NEGRAS";
-        
+
         if (GameOverUI.Instance != null)
         {
             GameOverUI.Instance.MostrarGameOver(ganador);

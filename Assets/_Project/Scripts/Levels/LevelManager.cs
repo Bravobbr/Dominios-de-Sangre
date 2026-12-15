@@ -1,24 +1,25 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// Gestiona el nivel activo y orquesta el rebuild de piezas/fortaleza/IA.
 /// Se inicializa antes de que ChessGameManager haga el spawn (ver GameBootstrap
-/// y ChessGameManager.Start). Si no hay niveles asignados en el Inspector,
-/// los carga automáticamente desde Resources/Levels.
+/// y ChessGameManager.Start). Si faltan niveles asignados en el Inspector,
+/// completa automáticamente desde Resources/Levels ordenados por 'order'.
 /// </summary>
 [DefaultExecutionOrder(-200)]
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
 
-    [Header("Niveles (si está vacío se cargan de Resources/Levels)")]
+    [Header("Niveles (se completan automáticamente desde Resources/Levels)")]
     public LevelDefinition[] levels;
 
     [Header("Nivel inicial")]
     [SerializeField] private int initialLevelIndex = 0;
 
     [Header("Pruebas")]
-    [Tooltip("Permite cambiar de nivel con las teclas 1, 2, 3 y N (siguiente).")]
+    [Tooltip("Permite cambiar de nivel con las teclas 1, 2, 3, 4 y N (siguiente).")]
     [SerializeField] private bool enableDebugHotkeys = true;
 
     public LevelDefinition CurrentLevel { get; private set; }
@@ -63,18 +64,30 @@ public class LevelManager : MonoBehaviour
 
     private void CargarDefinicionesSiHacenFalta()
     {
-        if (levels != null && levels.Length > 0) return;
+        var listaFinal = new List<LevelDefinition>();
 
+        if (levels != null)
+        {
+            for (int i = 0; i < levels.Length; i++)
+            {
+                if (levels[i] != null && !listaFinal.Contains(levels[i]))
+                    listaFinal.Add(levels[i]);
+            }
+        }
+
+        // Agrega cualquier nivel nuevo guardado en Resources/Levels (ej. Level4)
         var cargados = Resources.LoadAll<LevelDefinition>("Levels");
-        if (cargados != null && cargados.Length > 0)
+        if (cargados != null)
         {
-            System.Array.Sort(cargados, (a, b) => a.order.CompareTo(b.order));
-            levels = cargados;
+            for (int i = 0; i < cargados.Length; i++)
+            {
+                if (cargados[i] != null && !listaFinal.Contains(cargados[i]))
+                    listaFinal.Add(cargados[i]);
+            }
         }
-        else
-        {
-            levels = new LevelDefinition[0];
-        }
+
+        listaFinal.Sort((a, b) => a.order.CompareTo(b.order));
+        levels = listaFinal.ToArray();
     }
 
     /// <summary>Lo llama ChessGameManager en su Start para aplicar el nivel inicial.</summary>
@@ -165,6 +178,7 @@ public class LevelManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Alpha1)) LoadLevel(0);
         else if (Input.GetKeyDown(KeyCode.Alpha2)) LoadLevel(1);
         else if (Input.GetKeyDown(KeyCode.Alpha3)) LoadLevel(2);
+        else if (Input.GetKeyDown(KeyCode.Alpha4)) LoadLevel(3);
         else if (Input.GetKeyDown(KeyCode.N)) NextLevel();
     }
 
